@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
-import { HeartPulse, PersonStanding, Brain, UserCheck, MessageCircle, Heart, ArrowRight } from "lucide-react";
+import { HeartPulse, PersonStanding, Brain, UserCheck, MessageCircle, Heart, ArrowRight, Users, Home, Stethoscope, Clock, ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Our Services | Reliant Home Health",
@@ -46,6 +46,36 @@ const services = [
     description: "Compassionate personal care from certified Home Health Aides, CNAs, and Direct Care Workers — bathing, grooming, mobility support, and daily living assistance at home.",
     icon: Heart,
     link: "/services/personal-care",
+  },
+  {
+    title: "Companion Care Services",
+    description: "Warm, dependable companionship, social engagement, errands, and everyday oversight to keep your loved one connected and safe at home.",
+    icon: Users,
+    link: "/services/companion-care",
+  },
+  {
+    title: "Homemaking & Household Assistance",
+    description: "Practical help with light housekeeping, laundry, meal planning and preparation, and grocery errands to keep your home clean and comfortable.",
+    icon: Home,
+    link: "/services/homemaking",
+  },
+  {
+    title: "Hospital Discharge & Post-Surgical Care",
+    description: "Seamless hospital-to-home transition support, post-operative recovery assistance, mobility help, and coordination with nursing and therapy.",
+    icon: Stethoscope,
+    link: "/services/post-surgical-care",
+  },
+  {
+    title: "Live-In & 24-Hour Care",
+    description: "Continuous, around-the-clock supervision and daily living support through 24-hour shift coverage or live-in caregivers.",
+    icon: Clock,
+    link: "/services/live-in-care",
+  },
+  {
+    title: "Respite Care",
+    description: "Temporary, compassionate relief for primary family caregivers so you can rest and recharge knowing your loved one is in safe hands.",
+    icon: ShieldCheck,
+    link: "/services/respite-care",
   },
 ];
 

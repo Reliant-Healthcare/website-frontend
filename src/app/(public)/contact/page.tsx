@@ -255,6 +255,11 @@ export default function ContactPage() {
                         <option>Occupational Therapy</option>
                         <option>Speech Therapy</option>
                         <option>Personal Care / Home Health Aide</option>
+                        <option>Companion Care Services</option>
+                        <option>Homemaking &amp; Household Assistance</option>
+                        <option>Hospital Discharge &amp; Post-Surgical Care</option>
+                        <option>Live-In &amp; 24-Hour Care</option>
+                        <option>Respite Care</option>
                         <option>Medical Social Services</option>
                         <option>Career / Employment</option>
                         <option>Other</option>
