@@ -28,6 +28,12 @@ export default function Footer() {
               <li><Link href="/services/occupational-therapy" className="text-sm text-muted-foreground hover:text-primary">Occupational Therapy</Link></li>
               <li><Link href="/services/speech-therapy" className="text-sm text-muted-foreground hover:text-primary">Speech Therapy</Link></li>
               <li><Link href="/services/medical-social-services" className="text-sm text-muted-foreground hover:text-primary">Medical Social Services</Link></li>
+              <li><Link href="/services/personal-care" className="text-sm text-muted-foreground hover:text-primary">Personal Care Services</Link></li>
+              <li><Link href="/services/companion-care" className="text-sm text-muted-foreground hover:text-primary">Companion Care Services</Link></li>
+              <li><Link href="/services/homemaking" className="text-sm text-muted-foreground hover:text-primary">Homemaking &amp; Household Assistance</Link></li>
+              <li><Link href="/services/post-surgical-care" className="text-sm text-muted-foreground hover:text-primary">Hospital Discharge &amp; Post-Surgical Care</Link></li>
+              <li><Link href="/services/live-in-care" className="text-sm text-muted-foreground hover:text-primary">Live-In &amp; 24-Hour Care</Link></li>
+              <li><Link href="/services/respite-care" className="text-sm text-muted-foreground hover:text-primary">Respite Care</Link></li>
             </ul>
           </div>
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, HeartPulse, PersonStanding, Brain, UserCheck, Heart, MessageCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, HeartPulse, PersonStanding, Brain, UserCheck, Heart, MessageCircle, Users, Home as HomeIcon, Stethoscope, Clock } from "lucide-react";
 import ServiceAreaSection from "@/components/ServiceAreaSection";
 
 export default function Home() {
@@ -198,5 +198,29 @@ const services = [
     description: "Temporary relief for primary caregivers, allowing you to rest and recharge while we provide professional, compassionate care for your loved one.",
     icon: <HeartPulse className="h-6 w-6" />,
     link: "/services/respite-care"
+  },
+  {
+    title: "Companion Care Services",
+    description: "Warm, dependable companionship, social engagement, errands, and everyday oversight to keep your loved one connected and safe at home.",
+    icon: <Users className="h-6 w-6" />,
+    link: "/services/companion-care"
+  },
+  {
+    title: "Homemaking & Household Assistance",
+    description: "Practical help with light housekeeping, laundry, meal preparation, and grocery errands to keep your home clean, organized, and safe.",
+    icon: <HomeIcon className="h-6 w-6" />,
+    link: "/services/homemaking"
+  },
+  {
+    title: "Hospital Discharge & Post-Surgical Care",
+    description: "Seamless hospital-to-home transition support, post-operative recovery assistance, and coordination with skilled nursing and therapy.",
+    icon: <Stethoscope className="h-6 w-6" />,
+    link: "/services/post-surgical-care"
+  },
+  {
+    title: "Live-In & 24-Hour Care",
+    description: "Continuous, around-the-clock supervision and daily living support through 24-hour shift coverage or dedicated live-in caregivers.",
+    icon: <Clock className="h-6 w-6" />,
+    link: "/services/live-in-care"
   }
 ];
