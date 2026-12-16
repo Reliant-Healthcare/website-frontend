@@ -17,7 +17,7 @@ export default function LoginPage() {
   const [error, setError] = useState("");
 
   const loginMutation = useMutation({
-    mutationFn: () => authApi.login(formData.email, formData.password),
+    mutationFn: () => authApi.login(formData.email.trim().toLowerCase(), formData.password),
     onSuccess: (data) => {
       setAuth(data.user, data.token);
       if (["SUPER_ADMIN", "RECRUITER", "INSTRUCTOR", "CONTENT_MANAGER"].includes(data.user.role)) {
@@ -78,6 +78,9 @@ export default function LoginPage() {
                 id="email-address"
                 name="email"
                 type="email"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 required
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}

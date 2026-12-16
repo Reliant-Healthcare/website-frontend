@@ -23,6 +23,10 @@ export default function ApplyPage() {
     password: string | null;
     isNew: boolean;
   } | null>(null);
+  const [submitError, setSubmitError] = useState<{
+    message: string;
+    code?: string;
+  } | null>(null);
 
   const [formData, setFormData] = useState({
     firstName: user?.firstName || "",
@@ -50,16 +54,24 @@ export default function ApplyPage() {
     queryFn: () => documentSectionsApi.getDefaults(formData.roleType),
   });
 
-  const nextStep = () => setStep((s) => Math.min(s + 1, totalSteps));
-  const prevStep = () => setStep((s) => Math.max(s - 1, 1));
+  const nextStep = () => {
+    setSubmitError(null);
+    setStep((s) => Math.min(s + 1, totalSteps));
+  };
+  const prevStep = () => {
+    setSubmitError(null);
+    setStep((s) => Math.max(s - 1, 1));
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    if (submitError) setSubmitError(null);
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   const submitApplication = useMutation({
     mutationFn: async (data: any) => applicationsApi.submit(data),
     onSuccess: (result) => {
+      setSubmitError(null);
       const authData = result.data?.auth;
       if (authData) {
         setAccountInfo({
@@ -70,13 +82,22 @@ export default function ApplyPage() {
       }
       setStep(4); // Success step
     },
-    onError: (error: Error) => {
-      alert("There was an error submitting your application. Please try again.");
+    onError: (error: any) => {
+      setSubmitError({
+        message:
+          error?.message ||
+          "We couldn't submit your application right now. Please try again shortly.",
+        code: error?.code,
+      });
     },
   });
 
   const handleSubmit = () => {
-    submitApplication.mutate(formData);
+    setSubmitError(null);
+    submitApplication.mutate({
+      ...formData,
+      email: formData.email.trim().toLowerCase(),
+    });
   };
 
   // Success / Account Created step
@@ -288,6 +309,7 @@ export default function ApplyPage() {
                     <label className="text-sm font-medium">Email Address *</label>
                     <input
                       type="email" name="email" required
+                      autoCapitalize="none" autoCorrect="off" spellCheck={false}
                       value={formData.email} onChange={handleChange}
                       className="w-full border rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary/50 bg-background"
                       placeholder="jane@example.com"
@@ -428,6 +450,81 @@ export default function ApplyPage() {
                     By submitting, an account will be created for you. Login credentials will be shown on the next screen.
                   </p>
                 </div>
+
+                {submitError && (() => {
+                  const isExistingAppError =
+                    submitError.code === "ALREADY_APPLIED_CATEGORY" ||
+                    submitError.code === "MAX_APPLICATIONS_REACHED" ||
+                    /already (applied|have an active application)|maximum of 2|more than 2 applications/i.test(
+                      submitError.message
+                    );
+
+                  if (isExistingAppError) {
+                    return (
+                      <div
+                        role="alert"
+                        className="bg-blue-50 border border-blue-200 rounded-xl p-5 space-y-3"
+                      >
+                        <div className="flex items-start gap-3">
+                          <KeyRound className="w-5 h-5 text-blue-700 shrink-0 mt-0.5" />
+                          <div className="space-y-1">
+                            <h3 className="font-semibold text-blue-950 text-sm">
+                              {submitError.code === "MAX_APPLICATIONS_REACHED"
+                                ? "Application Limit Reached"
+                                : "You Already Started This Application"}
+                            </h3>
+                            <p className="text-sm text-blue-900">{submitError.message}</p>
+                            <p className="text-xs text-blue-800/80 pt-1">
+                              Check your inbox (and spam/junk folder) for the temporary password emailed to{" "}
+                              <span className="font-semibold">{formData.email.trim().toLowerCase()}</span>, or reset your password below.
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap gap-2.5 pt-1 pl-8">
+                          <Link
+                            href={user ? "/portal" : "/login"}
+                            className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors"
+                          >
+                            {user ? "Go to Your Portal →" : "Log In to Portal →"}
+                          </Link>
+                          {!user && (
+                            <Link
+                              href="/forgot-password"
+                              className="inline-flex h-9 items-center justify-center rounded-lg border border-blue-300 bg-white px-4 text-xs font-semibold text-blue-900 hover:bg-blue-100/60 transition-colors"
+                            >
+                              Reset Password
+                            </Link>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div
+                      role="alert"
+                      className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3"
+                    >
+                      <span className="text-red-600 mt-0.5 shrink-0">
+                        <AlertIcon />
+                      </span>
+                      <div className="flex-1 space-y-1">
+                        <h3 className="font-semibold text-red-900 text-sm">
+                          Unable to Start Application
+                        </h3>
+                        <p className="text-sm text-red-800">{submitError.message}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setSubmitError(null)}
+                        className="text-red-500 hover:text-red-700 p-1 rounded"
+                        aria-label="Dismiss error"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  );
+                })()}
               </motion.div>
             )}
           </div>

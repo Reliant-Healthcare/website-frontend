@@ -26,7 +26,7 @@ export default function RegisterPage() {
   const registerMutation = useMutation({
     mutationFn: () =>
       authApi.register({
-        email: formData.email,
+        email: formData.email.trim().toLowerCase(),
         password: formData.password,
         firstName: formData.firstName,
         lastName: formData.lastName,
@@ -130,6 +130,7 @@ export default function RegisterPage() {
             <label className="text-sm font-semibold">Email Address</label>
             <input
               type="email" name="email" required
+              autoCapitalize="none" autoCorrect="off" spellCheck={false}
               value={formData.email} onChange={handleChange}
               className="w-full border rounded-xl px-4 py-2.5 bg-background focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm"
               placeholder="jane@example.com"
