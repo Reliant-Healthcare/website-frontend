@@ -18,7 +18,7 @@ export default function ForgotPasswordPage() {
     setError("");
 
     try {
-      await authApi.forgotPassword(email);
+      await authApi.forgotPassword(email.trim().toLowerCase());
       setSuccess(true);
     } catch (err: any) {
       setError(err.message || "Failed to send reset email");
@@ -94,6 +94,9 @@ export default function ForgotPasswordPage() {
                     name="email"
                     type="email"
                     autoComplete="email"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
