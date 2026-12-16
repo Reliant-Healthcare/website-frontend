@@ -47,8 +47,16 @@ export async function apiFetch(path: string, options: RequestInit = {}) {
           // ignore
         }
       }
-      const error = await res.json().catch(() => ({ message: 'Request failed' }));
-      throw new Error(error.message || `Error (HTTP ${res.status})`);
+      const errorBody = await res.json().catch(() => ({ message: 'Request failed' }));
+      const rawMessage = Array.isArray(errorBody.message)
+        ? errorBody.message.join(', ')
+        : errorBody.message;
+      const err: any = new Error(
+        rawMessage || errorBody.error || `Error (HTTP ${res.status})`
+      );
+      if (errorBody.code) err.code = errorBody.code;
+      err.status = res.status;
+      throw err;
     }
 
     return res.json();
