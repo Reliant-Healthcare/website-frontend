@@ -26,6 +26,7 @@ import { useAuthStore } from "@/lib/auth-store";
 import { useQuery } from "@tanstack/react-query";
 import { applicationsApi } from "@/lib/api";
 import Image from "next/image";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export default function AdminLayout({
   children,
@@ -153,13 +154,13 @@ export default function AdminLayout({
           isCollapsed ? "justify-center" : "px-6"
         }`}>
           {!isCollapsed && (
-            <Link href="/admin" className="relative w-36 h-10 flex items-center">
+            <Link href="/admin" className="relative w-36 h-10 flex items-center rounded-lg dark:bg-white/95 dark:px-2 dark:py-0.5 dark:shadow-sm">
               <Image 
                 src="/reliant-logo.png" 
                 alt="Reliant Home Health Agency" 
                 fill
                 sizes="144px"
-                className="object-contain"
+                className="object-contain p-0.5"
                 priority
               />
             </Link>
@@ -267,7 +268,8 @@ export default function AdminLayout({
               />
             </div>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
             <button className="relative p-2 text-muted-foreground hover:text-foreground transition-colors">
               <Bell className="w-5 h-5" />
               <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-destructive rounded-full border-2 border-card" />

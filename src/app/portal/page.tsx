@@ -8,7 +8,7 @@ import {
   Shield, Bell, KeyRound, BookOpen, Video, Award, Settings,
   Check, Play, ArrowRight, BookOpenCheck, ChevronLeft, Printer,
   MessageSquare, Sparkles, Bot, Send, ShieldAlert, Plus, Trash2, Save,
-  ZoomIn, Eye, ExternalLink,
+  ZoomIn, Eye, ExternalLink, Camera, Sun, Focus, Maximize2,
 } from "lucide-react";
 import Link from "next/link";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -18,6 +18,8 @@ import { useAuthStore } from "@/lib/auth-store";
 import SignaturePad from "@/components/SignaturePad";
 import DatePicker from "@/components/DatePicker";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
+import QualityRejectionBanner, { type QualityRejectionInfo } from "@/components/QualityRejectionBanner";
+import { inspectFileQualityClient } from "@/lib/image-quality";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
@@ -178,30 +180,78 @@ function PortalContent() {
   const completedCoursesCount = certificates.length;
   const certificatesCount = certificates.length;
 
+  // Compute live onboarding document progress across applications for the visual ring
+  const allAppDocs = applications.flatMap((a: any) => a.documents || []);
+  const totalDocsCount = allAppDocs.length;
+  const completedOrUploadedDocs = allAppDocs.filter(
+    (d: any) => d.status === "APPROVED" || d.status === "UPLOADED",
+  ).length;
+  const progressPercent =
+    totalDocsCount > 0 ? Math.round((completedOrUploadedDocs / totalDocsCount) * 100) : 0;
+  const ringCircumference = 2 * Math.PI * 26;
+  const ringOffset = ringCircumference - (progressPercent / 100) * ringCircumference;
+
   return (
-    <div className="min-h-[85vh] bg-muted/20 py-10">
+    <div className="min-h-[85vh] bg-hero-mesh py-8 sm:py-10">
       <div className="container mx-auto px-4 max-w-5xl">
-        {/* Welcome Header */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-8 bg-card border rounded-2xl p-6 shadow-sm">
-          <div>
-            <h1 className="text-3xl font-bold flex items-center gap-2">
-              Welcome, {user?.firstName}! 👋
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              Candidate & Employee Hub · Manage your journey with Reliant
-            </p>
+        {/* Branded Welcome Hero Banner with Live Circular Onboarding Progress Ring */}
+        <div className="relative overflow-hidden flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-8 bg-brand-banner text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-white/15">
+          <div className="absolute inset-0 bg-dot-pattern opacity-25 pointer-events-none" />
+          <div className="relative z-10 flex items-center gap-5">
+            {totalDocsCount > 0 && (
+              <div className="relative w-16 h-16 shrink-0 hidden sm:flex items-center justify-center">
+                <svg className="w-16 h-16 -rotate-90" viewBox="0 0 64 64" aria-hidden="true">
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r="26"
+                    fill="none"
+                    stroke="rgba(255,255,255,0.2)"
+                    strokeWidth="5"
+                  />
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r="26"
+                    fill="none"
+                    stroke="#34d399"
+                    strokeWidth="5"
+                    strokeLinecap="round"
+                    strokeDasharray={ringCircumference}
+                    strokeDashoffset={ringOffset}
+                    className="transition-all duration-700"
+                  />
+                </svg>
+                <span className="absolute text-xs font-extrabold text-white">{progressPercent}%</span>
+              </div>
+            )}
+            <div>
+              <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold uppercase tracking-wider text-blue-100 mb-2">
+                <Sparkles className="w-3 h-3 text-amber-300" />
+                Candidate &amp; Employee Hub
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                Welcome, {user?.firstName}!
+              </h1>
+              <p className="text-blue-100/85 text-sm mt-1">
+                {totalDocsCount > 0
+                  ? `${completedOrUploadedDocs} of ${totalDocsCount} onboarding documents submitted · ${certificatesCount} earned certificates`
+                  : "Manage your applications, documents, and clinical training with Reliant"}
+              </p>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+
+          <div className="relative z-10 flex flex-wrap items-center gap-2.5 shrink-0">
             <button
               onClick={() => setShowPasswordModal(true)}
-              className="flex items-center gap-2 px-4 py-2 border bg-background rounded-xl text-sm font-medium hover:bg-muted transition-colors shadow-sm"
+              className="flex items-center gap-2 px-4 py-2 border border-white/25 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
             >
-              <KeyRound className="w-4 h-4 text-muted-foreground" />
+              <KeyRound className="w-4 h-4 text-sky-200" />
               Change Password
             </button>
             <button
               onClick={handleLogout}
-              className="flex items-center gap-2 px-4 py-2 text-destructive border border-destructive/15 bg-background rounded-xl text-sm font-medium hover:bg-destructive/5 transition-colors shadow-sm"
+              className="flex items-center gap-2 px-4 py-2 border border-rose-300/35 bg-rose-500/20 hover:bg-rose-500/35 text-rose-100 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
               Sign Out
@@ -214,18 +264,18 @@ function PortalContent() {
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-center gap-3"
+            className="mb-6 p-4 bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/60 rounded-2xl flex items-center gap-3"
           >
-            <AlertCircle className="w-5 h-5 text-amber-600 shrink-0" />
+            <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
             <div className="flex-1">
-              <p className="text-sm font-medium text-amber-800">Please change your password</p>
-              <p className="text-xs text-amber-600 mt-0.5">
+              <p className="text-sm font-bold text-amber-900 dark:text-amber-200">Please change your password</p>
+              <p className="text-xs text-amber-700 dark:text-amber-300/90 mt-0.5">
                 Your account was created with a generated password. Please update it for security.
               </p>
             </div>
             <button
               onClick={() => setShowPasswordModal(true)}
-              className="px-4 py-1.5 bg-amber-600 text-white rounded-lg text-sm font-medium hover:bg-amber-700 transition-colors"
+              className="px-4 py-1.5 bg-amber-600 text-white rounded-full text-xs sm:text-sm font-bold hover:bg-amber-700 transition-colors cursor-pointer"
             >
               Change Now
             </button>
@@ -233,7 +283,7 @@ function PortalContent() {
         )}
 
         {/* ── Unification Tabs ────────────────────────────────────────────────── */}
-        <div className="flex border-b border-muted mb-8 gap-1 sm:gap-2 bg-card/45 px-4 pt-2 rounded-t-2xl">
+        <div className="flex flex-wrap gap-2 mb-8 bg-card/85 backdrop-blur-md p-2 rounded-2xl border border-border shadow-xs">
           {[
             { id: "applications", label: "My Applications", icon: FileText },
             { id: "courses", label: "Learning Center (LMS)", icon: BookOpen },
@@ -245,10 +295,10 @@ function PortalContent() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as any)}
-                className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 transition-all -mb-px ${
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
                   isActive
-                    ? "border-primary text-primary"
-                    : "border-transparent text-muted-foreground hover:text-foreground hover:border-muted-foreground/30"
+                    ? "bg-gradient-to-r from-[#184a99] to-[#2563eb] text-white shadow-md shadow-blue-900/15"
+                    : "text-muted-foreground hover:text-foreground hover:bg-secondary/70"
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -269,8 +319,19 @@ function PortalContent() {
               className="space-y-6"
             >
               {isLoadingApps ? (
-                <div className="flex items-center justify-center py-20 bg-card border rounded-2xl shadow-sm">
-                  <Loader2 className="w-8 h-8 animate-spin text-primary" />
+                <div className="space-y-4" aria-label="Loading applications">
+                  {[0, 1].map((s) => (
+                    <div key={s} className="bg-card border border-border rounded-2xl p-6 animate-pulse space-y-4">
+                      <div className="flex items-center justify-between">
+                        <div className="h-6 w-56 rounded-lg bg-muted" />
+                        <div className="h-6 w-24 rounded-full bg-muted" />
+                      </div>
+                      <div className="space-y-2.5 pt-2">
+                        <div className="h-12 w-full rounded-xl bg-muted/70" />
+                        <div className="h-12 w-full rounded-xl bg-muted/70" />
+                      </div>
+                    </div>
+                  ))}
                 </div>
               ) : applications.length === 0 ? (
                 <div className="bg-card border rounded-2xl p-12 text-center shadow-sm">
@@ -291,6 +352,34 @@ function PortalContent() {
                 </div>
               ) : (
                 <div className="space-y-6">
+                  {/* Photo Clarity Tip Bar for Faster Document Approval */}
+                  <div className="rounded-2xl border border-primary/20 bg-card/90 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                        <Camera className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-extrabold text-foreground">
+                          Photo Clarity Check Active — Tips for Instant Upload Approval
+                        </h3>
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                          Every uploaded ID or document is checked automatically for glare, blur, and legibility before submission.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold shrink-0">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50">
+                        <Sun className="w-3 h-3" /> No Flash Glare
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-sky-300 border border-blue-200 dark:border-blue-800/50">
+                        <Focus className="w-3 h-3" /> Sharp Focus
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50">
+                        <Maximize2 className="w-3 h-3" /> All 4 Corners
+                      </span>
+                    </div>
+                  </div>
+
                   {applications.map((app: any) => (
                     <ApplicationCard key={app.id} application={app} />
                   ))}
@@ -1447,14 +1536,66 @@ function ApplicationCard({ application }: { application: any }) {
   const queryClient = useQueryClient();
   const fileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const [fillingFormDoc, setFillingFormDoc] = useState<any | null>(null);
+  const [checkingSectionId, setCheckingSectionId] = useState<string | null>(null);
+  const [docQualityErrors, setDocQualityErrors] = useState<Record<string, QualityRejectionInfo>>({});
 
   const uploadMutation = useMutation({
-    mutationFn: ({ sectionId, file }: { sectionId: string; file: File }) =>
-      applicationsApi.uploadDocument(application.id, sectionId, file),
-    onSuccess: () => {
+    mutationFn: ({ sectionId, file, documentName }: { sectionId: string; file: File; documentName?: string }) =>
+      applicationsApi.uploadDocument(application.id, sectionId, file, documentName),
+    onSuccess: (_data, variables) => {
+      setDocQualityErrors((prev) => {
+        const next = { ...prev };
+        delete next[variables.sectionId];
+        return next;
+      });
       queryClient.invalidateQueries({ queryKey: ["my-applications"] });
     },
+    onError: (err: any, variables) => {
+      const previewUrl = variables.file.type.startsWith("image/")
+        ? URL.createObjectURL(variables.file)
+        : undefined;
+      setDocQualityErrors((prev) => ({
+        ...prev,
+        [variables.sectionId]: {
+          issues: Array.isArray(err?.issues) && err.issues.length > 0
+            ? err.issues
+            : [err?.message || "This document image was not clear enough to read. Please retake and try again."],
+          suggestion:
+            err?.suggestion ||
+            "Place the document flat in even lighting (turn off flash to avoid glare), focus clearly, and re-upload.",
+          previewUrl,
+          fileName: variables.file.name,
+        },
+      }));
+    },
   });
+
+  const handleChecklistFileSelected = async (sectionId: string, documentName: string, file: File) => {
+    setDocQualityErrors((prev) => {
+      const next = { ...prev };
+      delete next[sectionId];
+      return next;
+    });
+    setCheckingSectionId(sectionId);
+    try {
+      const clientCheck = await inspectFileQualityClient(file);
+      if (!clientCheck.ok) {
+        setDocQualityErrors((prev) => ({
+          ...prev,
+          [sectionId]: {
+            issues: clientCheck.issues,
+            suggestion: clientCheck.suggestion,
+            previewUrl: clientCheck.previewUrl,
+            fileName: file.name,
+          },
+        }));
+        return;
+      }
+      uploadMutation.mutate({ sectionId, file, documentName });
+    } finally {
+      setCheckingSectionId(null);
+    }
+  };
 
   const status = appStatusLabel[application.status] || appStatusLabel.PENDING;
   const releasedDocs = application.documents?.length || 0;
@@ -1524,10 +1665,11 @@ function ApplicationCard({ application }: { application: any }) {
             return (
               <div
                 key={doc.id}
-                className={`flex items-center gap-4 px-6 py-4 transition-colors ${
-                  doc.status === "PENDING" ? "bg-amber-50/30" : ""
+                className={`px-6 py-4 transition-colors ${
+                  doc.status === "PENDING" ? "bg-amber-50/30 dark:bg-amber-950/15" : ""
                 }`}
               >
+                <div className="flex items-center gap-4">
                 <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 border ${config.bgColor}`}>
                   <StatusIcon className={`w-5 h-5 ${config.color}`} />
                 </div>
@@ -1623,22 +1765,29 @@ function ApplicationCard({ application }: { application: any }) {
                             className="hidden"
                             onChange={(e) => {
                               const file = e.target.files?.[0];
+                              e.target.value = "";
                               if (file) {
-                                uploadMutation.mutate({ sectionId, file });
+                                handleChecklistFileSelected(sectionId, doc.section?.name || "Document", file);
                               }
                             }}
                           />
                           <button
                             onClick={() => fileInputRefs.current[sectionId]?.click()}
-                            disabled={uploadMutation.isPending}
+                            disabled={uploadMutation.isPending || checkingSectionId === sectionId}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition-colors disabled:opacity-50"
                           >
-                            {uploadMutation.isPending ? (
+                            {checkingSectionId === sectionId || (uploadMutation.isPending && uploadMutation.variables?.sectionId === sectionId) ? (
                               <Loader2 className="w-3.5 h-3.5 animate-spin" />
                             ) : (
                               <Upload className="w-3.5 h-3.5" />
                             )}
-                            {doc.status === "REJECTED" ? "Re-upload PDF" : "Upload PDF"}
+                            {checkingSectionId === sectionId
+                              ? "Checking clarity..."
+                              : uploadMutation.isPending && uploadMutation.variables?.sectionId === sectionId
+                                ? "Verifying & Uploading..."
+                                : doc.status === "REJECTED"
+                                  ? "Re-upload File"
+                                  : "Upload File"}
                           </button>
                         </>
                       )}
@@ -1658,6 +1807,20 @@ function ApplicationCard({ application }: { application: any }) {
                     </a>
                   )}
                 </div>
+                </div>
+                {docQualityErrors[sectionId] && (
+                  <QualityRejectionBanner
+                    rejection={docQualityErrors[sectionId]}
+                    onRetry={() => fileInputRefs.current[sectionId]?.click()}
+                    onDismiss={() =>
+                      setDocQualityErrors((prev) => {
+                        const next = { ...prev };
+                        delete next[sectionId];
+                        return next;
+                      })
+                    }
+                  />
+                )}
               </div>
             );
           })}
@@ -1695,6 +1858,9 @@ function WebFormModal({
   const queryClient = useQueryClient();
   const isReadOnly = doc.status === "UPLOADED" || doc.status === "APPROVED";
   const [uploadingField, setUploadingField] = useState<string | null>(null);
+  const [uploadStage, setUploadStage] = useState<"checking" | "uploading" | null>(null);
+  const [fieldQualityErrors, setFieldQualityErrors] = useState<Record<string, QualityRejectionInfo>>({});
+  const fieldFileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [saveSuccessMessage, setSaveSuccessMessage] = useState<string | null>(null);
   const [previewModalImage, setPreviewModalImage] = useState<{ url: string; title: string } | null>(null);
@@ -3142,38 +3308,110 @@ function WebFormModal({
                           </div>
                         );
                       })() : (
-                        <div className="relative">
-                          <input
-                            type="file"
-                            accept="image/*,.pdf"
-                            required={field.required && !isReadOnly}
-                            disabled={isReadOnly || uploadingField === field.id}
-                            onChange={async (e) => {
-                              const file = e.target.files?.[0];
-                              if (!file) return;
-                              setUploadingField(field.id);
-                              try {
-                                const res = await applicationsApi.uploadGenericFile(file);
-                                setFormData((prev) => ({ ...prev, [field.id]: res.url }));
-                                cacheUploadedScan(field.id, res.url);
-                              } catch (err) {
-                                const reader = new FileReader();
-                                reader.onload = (ev) => {
-                                  const dataUrl = ev.target?.result as string;
-                                  setFormData((prev) => ({ ...prev, [field.id]: dataUrl }));
-                                  cacheUploadedScan(field.id, dataUrl);
-                                };
-                                reader.readAsDataURL(file);
-                              } finally {
-                                setUploadingField(null);
+                        <div className="space-y-1.5">
+                          <div className="relative">
+                            <input
+                              ref={(el) => { fieldFileInputRefs.current[field.id] = el; }}
+                              type="file"
+                              accept="image/jpeg,image/png,image/webp,.pdf"
+                              required={field.required && !isReadOnly}
+                              disabled={isReadOnly || uploadingField === field.id}
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                const inputEl = e.target;
+                                if (!file) return;
+
+                                // Clear previous quality alert for this field
+                                setFieldQualityErrors((prev) => {
+                                  const next = { ...prev };
+                                  delete next[field.id];
+                                  return next;
+                                });
+
+                                setUploadingField(field.id);
+                                setUploadStage("checking");
+                                try {
+                                  // Layer 1: Instant client-side blur, glare, resolution & contrast check
+                                  const clientCheck = await inspectFileQualityClient(file);
+                                  if (!clientCheck.ok) {
+                                    inputEl.value = "";
+                                    setFieldQualityErrors((prev) => ({
+                                      ...prev,
+                                      [field.id]: {
+                                        issues: clientCheck.issues,
+                                        suggestion: clientCheck.suggestion,
+                                        previewUrl: clientCheck.previewUrl,
+                                        fileName: file.name,
+                                      },
+                                    }));
+                                    return;
+                                  }
+
+                                  // Layer 2: Server & AI readability/glare verification + cloud upload
+                                  setUploadStage("uploading");
+                                  const res = await applicationsApi.uploadGenericFile(file, field.label || field.id);
+                                  setFormData((prev) => ({ ...prev, [field.id]: res.url }));
+                                  cacheUploadedScan(field.id, res.url);
+                                } catch (err: any) {
+                                  // If rejected for quality or invalid file (HTTP 400), BLOCK upload and prompt retake
+                                  if (err?.code === "DOCUMENT_QUALITY_FAILED" || err?.status === 400) {
+                                    inputEl.value = "";
+                                    const previewUrl = file.type.startsWith("image/")
+                                      ? URL.createObjectURL(file)
+                                      : undefined;
+                                    setFieldQualityErrors((prev) => ({
+                                      ...prev,
+                                      [field.id]: {
+                                        issues: Array.isArray(err.issues) && err.issues.length > 0
+                                          ? err.issues
+                                          : [err.message || "This image is not clear enough to upload. Please retake a clearer photo."],
+                                        suggestion:
+                                          err.suggestion ||
+                                          "Turn off flash to prevent glare, lay the document flat in good lighting, focus clearly, and retake.",
+                                        previewUrl,
+                                        fileName: file.name,
+                                      },
+                                    }));
+                                    return;
+                                  }
+
+                                  // Offline/network fallback only when server is unreachable (never on quality rejection)
+                                  const reader = new FileReader();
+                                  reader.onload = (ev) => {
+                                    const dataUrl = ev.target?.result as string;
+                                    setFormData((prev) => ({ ...prev, [field.id]: dataUrl }));
+                                    cacheUploadedScan(field.id, dataUrl);
+                                  };
+                                  reader.readAsDataURL(file);
+                                } finally {
+                                  setUploadingField(null);
+                                  setUploadStage(null);
+                                }
+                              }}
+                              className="w-full border rounded-lg px-4 py-2 text-sm bg-background disabled:opacity-70 file:mr-4 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-primary file:text-primary-foreground hover:file:bg-primary/90"
+                            />
+                            {uploadingField === field.id && (
+                              <div className="absolute right-3 top-2.5 flex items-center gap-1.5 text-xs text-muted-foreground bg-background px-2">
+                                <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
+                                {uploadStage === "checking" ? "Checking image clarity..." : "Verifying & uploading..."}
+                              </div>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-muted-foreground">
+                            Use even lighting with no flash glare — blurry, dark, or unreadable images will require a clearer photo.
+                          </p>
+                          {fieldQualityErrors[field.id] && (
+                            <QualityRejectionBanner
+                              rejection={fieldQualityErrors[field.id]}
+                              onRetry={() => fieldFileInputRefs.current[field.id]?.click()}
+                              onDismiss={() =>
+                                setFieldQualityErrors((prev) => {
+                                  const next = { ...prev };
+                                  delete next[field.id];
+                                  return next;
+                                })
                               }
-                            }}
-                            className="w-full border rounded-lg px-4 py-2 text-sm bg-background disabled:opacity-70 file:mr-4 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-primary file:text-primary-foreground hover:file:bg-primary/90"
-                          />
-                          {uploadingField === field.id && (
-                            <div className="absolute right-3 top-2.5 flex items-center gap-1.5 text-xs text-muted-foreground bg-background px-2">
-                              <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" /> Uploading...
-                            </div>
+                            />
                           )}
                         </div>
                       )}

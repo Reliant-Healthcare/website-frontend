@@ -1,4 +1,5 @@
 import PageHeader from "@/components/PageHeader";
+import PrintLetterhead from "@/components/PrintLetterhead";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -168,9 +169,13 @@ export default function PrivacyPolicyPage() {
 
   return (
     <div className="bg-background min-h-screen">
+      <PrintLetterhead />
       <PageHeader 
         title="Privacy Policy" 
-        description="We are committed to protecting your privacy. This policy outlines how we handle, process, and secure your personal and professional information." 
+        description="We are committed to protecting your privacy. This policy outlines how we handle, process, and secure your personal and professional information."
+        badge="HIPAA Compliant · Data Security"
+        accent="teal"
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Privacy Policy" }]}
       />
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -199,7 +204,8 @@ export default function PrivacyPolicyPage() {
           </aside>
 
           {/* Core Content */}
-          <div className="lg:w-3/4 bg-card border border-border p-8 sm:p-12 rounded-3xl shadow-sm space-y-12">
+          <div className="lg:w-3/4 bg-card border border-border p-8 sm:p-12 rounded-3xl shadow-md space-y-12 relative overflow-hidden">
+            <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#b81422] via-[#2563eb] to-[#0d9488]" />
             {sections.map((section) => (
               <section 
                 key={section.id} 

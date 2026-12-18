@@ -55,6 +55,9 @@ export async function apiFetch(path: string, options: RequestInit = {}) {
         rawMessage || errorBody.error || `Error (HTTP ${res.status})`
       );
       if (errorBody.code) err.code = errorBody.code;
+      if (errorBody.issues) err.issues = errorBody.issues;
+      if (errorBody.suggestion) err.suggestion = errorBody.suggestion;
+      if (typeof errorBody.score === 'number') err.score = errorBody.score;
       err.status = res.status;
       throw err;
     }
@@ -124,9 +127,10 @@ export const applicationsApi = {
       body: JSON.stringify({ sectionIds }),
     }),
 
-  uploadDocument: (applicationId: string, sectionId: string, file: File) => {
+  uploadDocument: (applicationId: string, sectionId: string, file: File, documentName?: string) => {
     const formData = new FormData();
     formData.append('file', file);
+    if (documentName) formData.append('documentName', documentName);
     return apiFetch(`/applications/${applicationId}/documents/${sectionId}/upload`, {
       method: 'POST',
       body: formData,
@@ -161,9 +165,20 @@ export const applicationsApi = {
       method: 'POST',
     }),
 
-  uploadGenericFile: (file: File) => {
+  validateGenericFile: (file: File, documentName?: string) => {
     const formData = new FormData();
     formData.append('file', file);
+    if (documentName) formData.append('documentName', documentName);
+    return apiFetch('/upload/validate', {
+      method: 'POST',
+      body: formData,
+    });
+  },
+
+  uploadGenericFile: (file: File, documentName?: string) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    if (documentName) formData.append('documentName', documentName);
     return apiFetch('/upload/file', {
       method: 'POST',
       body: formData,

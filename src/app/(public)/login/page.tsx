@@ -38,18 +38,17 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex-1 min-h-[75vh] flex items-center justify-center bg-muted/30 py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-      {/* Dynamic Background Accents */}
-      <div className="absolute inset-0 opacity-5 pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-primary blur-3xl" />
-        <div className="absolute -bottom-40 -right-40 w-96 h-96 rounded-full bg-primary blur-3xl" />
-      </div>
+    <div className="flex-1 min-h-[78vh] flex items-center justify-center bg-hero-mesh py-14 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+      {/* Dynamic Brand Background Accents */}
+      <div className="pointer-events-none absolute -top-36 -left-36 w-96 h-96 rounded-full bg-blue-500/15 dark:bg-blue-500/20 blur-3xl animate-pulse-glow" />
+      <div className="pointer-events-none absolute -bottom-36 -right-36 w-96 h-96 rounded-full bg-rose-500/15 dark:bg-rose-500/20 blur-3xl animate-pulse-glow" />
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="max-w-md w-full space-y-8 bg-card border rounded-2xl shadow-xl p-8 relative z-10"
+        className="max-w-md w-full space-y-8 bg-card/95 backdrop-blur-md border border-border rounded-3xl shadow-2xl p-8 relative z-10 overflow-hidden"
       >
+        <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#b81422] via-[#2563eb] to-[#0d9488]" />
         <div className="text-center">
           <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mx-auto mb-4 border border-primary/20">
             <KeyRound className="w-6 h-6 text-primary" />

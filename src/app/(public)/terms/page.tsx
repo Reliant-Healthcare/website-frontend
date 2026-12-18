@@ -1,4 +1,5 @@
 import PageHeader from "@/components/PageHeader";
+import PrintLetterhead from "@/components/PrintLetterhead";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -139,9 +140,13 @@ export default function TermsOfServicePage() {
 
   return (
     <div className="bg-background min-h-screen">
+      <PrintLetterhead />
       <PageHeader 
         title="Terms of Service" 
-        description="Please read these terms carefully before using our platform, applying for careers, or enrolling in training courses." 
+        description="Please read these terms carefully before using our platform, applying for careers, or enrolling in training courses."
+        badge="Legal & Platform Governance"
+        accent="blue"
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Terms of Service" }]}
       />
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -170,7 +175,8 @@ export default function TermsOfServicePage() {
           </aside>
 
           {/* Core Content */}
-          <div className="lg:w-3/4 bg-card border border-border p-8 sm:p-12 rounded-3xl shadow-sm space-y-12">
+          <div className="lg:w-3/4 bg-card border border-border p-8 sm:p-12 rounded-3xl shadow-md space-y-12 relative overflow-hidden">
+            <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#b81422] via-[#2563eb] to-[#0d9488]" />
             {sections.map((section) => (
               <section 
                 key={section.id} 

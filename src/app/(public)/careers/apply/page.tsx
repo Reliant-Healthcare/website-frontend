@@ -112,12 +112,12 @@ export default function ApplyPage() {
           className="bg-card rounded-2xl shadow-lg border max-w-lg w-full mx-4 overflow-hidden"
         >
           {/* Header band */}
-          <div className="bg-emerald-50 border-b border-emerald-100 p-8 text-center">
-            <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <CheckCircle2 className="w-9 h-9 text-emerald-600" />
+          <div className="bg-emerald-50 dark:bg-emerald-950/35 border-b border-emerald-200 dark:border-emerald-900/60 p-8 text-center">
+            <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-900/50 rounded-full flex items-center justify-center mx-auto mb-4">
+              <CheckCircle2 className="w-9 h-9 text-emerald-600 dark:text-emerald-400" />
             </div>
-            <h2 className="text-2xl font-bold text-emerald-900 mb-2">Application Started!</h2>
-            <p className="text-emerald-700 text-sm">
+            <h2 className="text-2xl font-bold text-emerald-900 dark:text-emerald-200 mb-2">Application Started!</h2>
+            <p className="text-emerald-700 dark:text-emerald-300/90 text-sm">
               {isNewUser
                 ? "We've created a portal account for you — log in to track your application and complete your documents."
                 : "Log in to your existing portal to track this application and complete your documents."}
@@ -227,22 +227,30 @@ export default function ApplyPage() {
   }
 
   return (
-    <div className="min-h-[80vh] bg-muted/30 py-12 relative">
+    <div className="min-h-[82vh] bg-hero-mesh py-10 sm:py-12 relative">
       <div className="container mx-auto px-4 max-w-4xl relative z-10">
-        <div className="mb-8">
-          <Link href="/careers" className="text-sm text-primary hover:underline font-medium mb-4 inline-block">
-            &larr; Back to Careers
-          </Link>
-          <h1 className="text-3xl font-bold">Application Portal</h1>
-          <p className="text-muted-foreground mt-2">Join our compassionate healthcare team.</p>
+        <div className="mb-8 rounded-3xl bg-brand-banner text-white p-6 sm:p-8 shadow-xl relative overflow-hidden">
+          <div className="absolute inset-0 bg-dot-pattern opacity-25 pointer-events-none" />
+          <div className="relative z-10">
+            <Link
+              href="/careers"
+              className="text-xs sm:text-sm text-blue-100/90 hover:text-white font-semibold mb-3 inline-flex items-center gap-1 transition-colors"
+            >
+              &larr; Back to Open Careers
+            </Link>
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">Online Application Portal</h1>
+            <p className="text-blue-100/90 mt-2 text-sm sm:text-base max-w-xl">
+              Join Reliant Home Health Agency Inc. — complete these 3 quick steps to start your onboarding journey.
+            </p>
+          </div>
         </div>
 
         {/* Progress Tracker */}
-        <div className="mb-12">
+        <div className="mb-12 px-2">
           <div className="flex items-center justify-between relative">
-            <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-border rounded-full" />
+            <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1.5 bg-border rounded-full" />
             <div
-              className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-primary rounded-full transition-all duration-500"
+              className="absolute left-0 top-1/2 -translate-y-1/2 h-1.5 bg-gradient-to-r from-[#b81422] via-[#2563eb] to-teal-500 rounded-full transition-all duration-500"
               style={{ width: `${((step - 1) / (totalSteps - 1)) * 100}%` }}
             />
 
@@ -277,8 +285,9 @@ export default function ApplyPage() {
           </div>
         </div>
 
-        <div className="bg-card rounded-2xl border shadow-sm overflow-hidden mb-24">
-          <div className="p-8">
+        <div className="bg-card rounded-3xl border border-border shadow-xl overflow-hidden mb-24 relative">
+          <div className="h-1.5 bg-gradient-to-r from-[#b81422] via-[#2563eb] to-[#0d9488]" />
+          <div className="p-6 sm:p-8">
             {/* Step 1: Personal Info */}
             {step === 1 && (
               <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-6">
@@ -490,7 +499,7 @@ export default function ApplyPage() {
                           {!user && (
                             <Link
                               href="/forgot-password"
-                              className="inline-flex h-9 items-center justify-center rounded-lg border border-blue-300 bg-white px-4 text-xs font-semibold text-blue-900 hover:bg-blue-100/60 transition-colors"
+                              className="inline-flex h-9 items-center justify-center rounded-lg border border-blue-300 dark:border-blue-800 bg-background px-4 text-xs font-semibold text-primary hover:bg-secondary transition-colors"
                             >
                               Reset Password
                             </Link>

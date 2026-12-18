@@ -6,12 +6,12 @@ import { useQuery } from "@tanstack/react-query";
 import { applicationsApi, aiApi } from "@/lib/api";
 
 const appStatusConfig: Record<string, string> = {
-  PENDING: "bg-amber-100 text-amber-800",
-  REVIEWING: "bg-blue-100 text-blue-800",
-  INTERVIEW_SCHEDULED: "bg-purple-100 text-purple-800",
-  APPROVED: "bg-emerald-100 text-emerald-800",
-  REJECTED: "bg-red-100 text-red-800",
-  HIRED: "bg-emerald-100 text-emerald-800",
+  PENDING: "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
+  REVIEWING: "bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300",
+  INTERVIEW_SCHEDULED: "bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300",
+  APPROVED: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300",
+  REJECTED: "bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300",
+  HIRED: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300",
 };
 
 export default function AdminDashboard() {
@@ -23,10 +23,22 @@ export default function AdminDashboard() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-[70vh]">
-        <div className="text-center space-y-3">
-          <Loader2 className="w-10 h-10 animate-spin text-primary mx-auto" />
-          <p className="text-muted-foreground text-sm font-medium">Gathering live agency statistics...</p>
+      <div className="space-y-8 animate-pulse" aria-label="Loading dashboard statistics">
+        <div className="space-y-2">
+          <div className="h-8 w-64 rounded-lg bg-muted" />
+          <div className="h-4 w-96 rounded-md bg-muted/70" />
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {[0, 1, 2, 3].map((s) => (
+            <div key={s} className="bg-card border rounded-2xl p-6 min-h-[140px] space-y-4">
+              <div className="flex justify-between">
+                <div className="w-10 h-10 rounded-xl bg-muted" />
+                <div className="w-16 h-5 rounded-full bg-muted" />
+              </div>
+              <div className="h-8 w-16 rounded-lg bg-muted" />
+              <div className="h-4 w-32 rounded-md bg-muted/70" />
+            </div>
+          ))}
         </div>
       </div>
     );
@@ -34,7 +46,7 @@ export default function AdminDashboard() {
 
   if (error || !stats) {
     return (
-      <div className="bg-red-50 border border-red-100 text-red-800 rounded-2xl p-6 text-center max-w-xl mx-auto my-12">
+      <div className="bg-destructive/10 border border-destructive/25 text-destructive rounded-2xl p-6 text-center max-w-xl mx-auto my-12">
         <h3 className="font-bold text-lg">Unable to load dashboard stats</h3>
         <p className="text-sm mt-1">Please make sure the NestJS backend and database are running.</p>
       </div>
@@ -51,7 +63,8 @@ export default function AdminDashboard() {
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {/* New Applications Card */}
-        <Link href="/admin/applications" className="bg-card border rounded-xl p-6 shadow-sm flex flex-col justify-between min-h-[140px] hover:border-blue-500/50 hover:shadow-md transition-all group">
+        <Link href="/admin/applications" className="relative overflow-hidden bg-card border rounded-2xl p-6 shadow-sm flex flex-col justify-between min-h-[140px] hover:border-blue-500/50 hover:shadow-lg hover:-translate-y-0.5 transition-all group glass-edge">
+          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#184a99] to-blue-500" />
           <div className="flex items-center justify-between">
             <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 border border-blue-100 dark:bg-blue-950/20 dark:text-blue-400 dark:border-blue-900/30">
               <UserPlus className="w-5 h-5" />
@@ -70,7 +83,8 @@ export default function AdminDashboard() {
         </Link>
         
         {/* Pending Applications Card */}
-        <Link href="/admin/applications" className="bg-card border rounded-xl p-6 shadow-sm flex flex-col justify-between min-h-[140px] hover:border-amber-500/50 hover:shadow-md transition-all group">
+        <Link href="/admin/applications" className="relative overflow-hidden bg-card border rounded-2xl p-6 shadow-sm flex flex-col justify-between min-h-[140px] hover:border-amber-500/50 hover:shadow-lg hover:-translate-y-0.5 transition-all group glass-edge">
+          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-amber-500 to-orange-500" />
           <div className="flex items-center justify-between">
             <div className="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center text-amber-600 border border-amber-100 dark:bg-amber-950/20 dark:text-amber-400 dark:border-amber-900/30">
               <Clock className="w-5 h-5" />
@@ -89,7 +103,8 @@ export default function AdminDashboard() {
         </Link>
 
         {/* Ready for Orientation Card */}
-        <Link href="/admin/applications" className="bg-card border rounded-xl p-6 shadow-sm flex flex-col justify-between min-h-[140px] hover:border-emerald-500/50 hover:shadow-md transition-all group">
+        <Link href="/admin/applications" className="relative overflow-hidden bg-card border rounded-2xl p-6 shadow-sm flex flex-col justify-between min-h-[140px] hover:border-emerald-500/50 hover:shadow-lg hover:-translate-y-0.5 transition-all group glass-edge">
+          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-500" />
           <div className="flex items-center justify-between">
             <div className="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 border border-emerald-100 dark:bg-emerald-950/20 dark:text-emerald-400 dark:border-emerald-900/30">
               <CheckCircle2 className="w-5 h-5" />
@@ -108,7 +123,8 @@ export default function AdminDashboard() {
         </Link>
 
         {/* Compliance Reminders Card */}
-        <Link href="/admin/compliance" className="bg-card border rounded-xl p-6 shadow-sm flex flex-col justify-between min-h-[140px] hover:border-rose-500/50 hover:shadow-md transition-all group">
+        <Link href="/admin/compliance" className="relative overflow-hidden bg-card border rounded-2xl p-6 shadow-sm flex flex-col justify-between min-h-[140px] hover:border-rose-500/50 hover:shadow-lg hover:-translate-y-0.5 transition-all group glass-edge">
+          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#b81422] to-rose-500" />
           <div className="flex items-center justify-between">
             <div className="w-10 h-10 rounded-lg bg-rose-50 flex items-center justify-center text-rose-600 border border-rose-100 dark:bg-rose-950/20 dark:text-rose-400 dark:border-rose-900/30">
               <ShieldAlert className="w-5 h-5" />

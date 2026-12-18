@@ -1,6 +1,7 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import TopBanner from "@/components/TopBanner";
+import FloatingCareDock from "@/components/FloatingCareDock";
 
 export default function PublicLayout({
   children,
@@ -15,6 +16,7 @@ export default function PublicLayout({
         {children}
       </main>
       <Footer />
+      <FloatingCareDock />
     </>
   );
 }

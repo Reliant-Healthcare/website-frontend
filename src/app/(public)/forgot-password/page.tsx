@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { KeyRound, ArrowLeft, Loader2, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { authApi } from "@/lib/api";
 
 export default function ForgotPasswordPage() {
@@ -28,17 +29,26 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-muted/30 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div className="min-h-[80vh] bg-hero-mesh flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+      <div className="pointer-events-none absolute -top-32 -left-32 w-80 h-80 rounded-full bg-blue-500/15 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-32 -right-32 w-80 h-80 rounded-full bg-rose-500/15 blur-3xl" />
+
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="sm:mx-auto sm:w-full sm:max-w-md"
+        className="sm:mx-auto sm:w-full sm:max-w-md relative z-10"
       >
-        <Link href="/" className="flex items-center justify-center gap-2 mb-8 group">
-          <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center rotate-3 group-hover:rotate-6 transition-transform">
-            <span className="text-xl font-bold text-primary-foreground">R</span>
+        <Link href="/" className="flex items-center justify-center mb-6">
+          <div className="relative w-44 h-12 rounded-xl dark:bg-white/95 dark:px-3 dark:py-1 dark:shadow-md">
+            <Image
+              src="/reliant-logo.png"
+              alt="Reliant Home Health Agency, Inc."
+              fill
+              sizes="176px"
+              className="object-contain p-0.5"
+              priority
+            />
           </div>
-          <span className="text-2xl font-bold tracking-tight text-foreground">Reliant.</span>
         </Link>
         <h2 className="mt-6 text-center text-3xl font-extrabold text-foreground">
           Reset your password
@@ -57,7 +67,8 @@ export default function ForgotPasswordPage() {
         transition={{ delay: 0.1 }}
         className="mt-8 sm:mx-auto sm:w-full sm:max-w-md"
       >
-        <div className="bg-card py-8 px-4 shadow sm:rounded-2xl sm:px-10 border border-border">
+        <div className="bg-card/95 backdrop-blur-md py-8 px-5 shadow-2xl rounded-3xl sm:px-10 border border-border relative overflow-hidden">
+          <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#b81422] via-[#2563eb] to-[#0d9488]" />
           {success ? (
             <div className="text-center py-4">
               <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-emerald-100">

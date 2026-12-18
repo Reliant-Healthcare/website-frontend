@@ -1,12 +1,14 @@
 "use client";
 
-import { ShieldAlert, Phone, Mail, Building, Loader2 } from "lucide-react";
+import { ShieldAlert, Phone, Mail, Building, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { cmsApi } from "@/lib/api";
+import { FadeIn } from "@/components/MotionPrimitives";
+import PrintLetterhead from "@/components/PrintLetterhead";
 
 export default function NoticePage() {
-  const { data: noticeData, isLoading } = useQuery({
+  const { data: noticeData } = useQuery({
     queryKey: ["cms", "public", "notice-statement"],
     queryFn: () => cmsApi.getSection("public", "notice-statement"),
   });
@@ -19,66 +21,71 @@ We are deeply sympathetic to the former employees and clients of "Reliant at Hom
   const body = noticeData?.content?.body || defaultBody;
 
   return (
-    <div className="flex-1 bg-muted/20 pb-20 font-sans">
-      {/* Header */}
-      <section className="bg-primary pt-24 pb-32 text-primary-foreground relative overflow-hidden">
-        <div className="absolute inset-0 bg-[url('/pattern.svg')] opacity-10" />
-        <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-muted/20 to-transparent" />
+    <div className="flex-1 bg-background pb-20 font-sans">
+      <PrintLetterhead />
+      {/* Branded Hero Header (Fixed missing /pattern.svg -> clean CSS dot grid) */}
+      <section className="bg-gradient-to-br from-[#4a0812] via-[#9e1422] to-[#12336e] pt-20 pb-32 text-white relative overflow-hidden">
+        <div className="absolute inset-0 bg-dot-pattern opacity-35 pointer-events-none" />
+        <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-rose-500/20 blur-3xl pointer-events-none" />
         <div className="container mx-auto px-4 relative z-10 text-center max-w-3xl">
-          <div className="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center mx-auto mb-6 backdrop-blur-sm border border-white/20">
-            <ShieldAlert className="w-8 h-8 text-white" />
-          </div>
-          <h1 className="text-4xl md:text-5xl font-black mb-6 tracking-tight leading-tight">
-            {title}
-          </h1>
-          <p className="text-lg md:text-xl text-primary-foreground/90 font-medium max-w-2xl mx-auto">
-            Clarification regarding Reliant Home Health Agency Inc. and the unaffiliated entity known as "Reliant at Home Care".
-          </p>
+          <FadeIn>
+            <div className="w-16 h-16 bg-white/15 rounded-2xl flex items-center justify-center mx-auto mb-6 backdrop-blur-md border border-white/25 shadow-lg">
+              <ShieldAlert className="w-8 h-8 text-amber-200" />
+            </div>
+            <h1 className="text-4xl md:text-5xl font-extrabold mb-5 tracking-tight leading-tight">
+              {title}
+            </h1>
+            <p className="text-lg md:text-xl text-rose-50/90 font-medium max-w-2xl mx-auto">
+              Clarification regarding Reliant Home Health Agency Inc. and the unaffiliated entity known as &ldquo;Reliant at Home Care&rdquo;.
+            </p>
+          </FadeIn>
         </div>
       </section>
 
       {/* Content */}
       <section className="container mx-auto px-4 -mt-20 relative z-20">
-        <div className="max-w-4xl mx-auto">
-          <div className="bg-card rounded-2xl shadow-xl border overflow-hidden">
-            <div className="p-8 md:p-12 space-y-8 text-foreground/80 leading-relaxed">
-              
+        <FadeIn delay={0.08} className="max-w-4xl mx-auto">
+          <div className="bg-card rounded-3xl shadow-2xl border border-border overflow-hidden">
+            <div className="h-1.5 bg-gradient-to-r from-[#b81422] via-[#2563eb] to-[#0d9488]" />
+            <div className="p-8 md:p-12 space-y-8 text-foreground/85 leading-relaxed">
               <div className="space-y-4">
-                  <p className="font-semibold text-lg text-foreground">To Our Community, Partners, and the General Public:</p>
-                  
-                  {body.split('\n').map((paragraph: string, idx: number) => (
-                    paragraph.trim() ? <p key={idx}>{paragraph}</p> : <br key={idx} />
-                  ))}
-                  
-                  <div className="bg-destructive/10 border border-destructive/20 rounded-xl p-6 my-8">
-                    <h3 className="font-bold text-destructive text-xl mb-3 flex items-center gap-2">
-                      <ShieldAlert className="w-6 h-6" /> Please Be Advised
-                    </h3>
-                    <p className="text-destructive font-medium">
-                      <strong>Reliant Home Health Agency Inc.</strong> is a separate, independent, and fully accredited clinical home health agency. We have absolutely <strong>zero affiliation</strong>, shared ownership, or business relationship with the non-medical home care company known as "Reliant at Home Care".
-                    </p>
-                  </div>
+                <p className="font-bold text-lg text-foreground">
+                  To Our Community, Partners, and the General Public:
+                </p>
+
+                {body.split("\n").map((paragraph: string, idx: number) =>
+                  paragraph.trim() ? <p key={idx}>{paragraph}</p> : <br key={idx} />,
+                )}
+
+                <div className="bg-destructive/10 border border-destructive/25 rounded-2xl p-6 my-8">
+                  <h3 className="font-extrabold text-destructive text-xl mb-3 flex items-center gap-2">
+                    <ShieldAlert className="w-6 h-6" /> Please Be Advised
+                  </h3>
+                  <p className="text-destructive font-medium leading-relaxed">
+                    <strong>Reliant Home Health Agency Inc.</strong> is a separate, independent, and fully accredited clinical home health agency. We have absolutely <strong>zero affiliation</strong>, shared ownership, or business relationship with the non-medical home care company known as &ldquo;Reliant at Home Care&rdquo;.
+                  </p>
                 </div>
+              </div>
 
               <div className="space-y-6 pt-6 border-t border-border">
-                <h3 className="text-2xl font-bold text-foreground">How We Are Different</h3>
-                
+                <h3 className="text-2xl font-extrabold text-foreground">How We Are Different</h3>
+
                 <div className="grid sm:grid-cols-2 gap-6">
-                  <div className="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/30 rounded-xl p-6">
-                    <h4 className="font-bold text-emerald-800 dark:text-emerald-400 mb-2 flex items-center gap-2">
-                      <ShieldAlert className="w-5 h-5" /> Accredited Health Agency
+                  <div className="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 rounded-2xl p-6">
+                    <h4 className="font-extrabold text-emerald-800 dark:text-emerald-300 mb-2 flex items-center gap-2">
+                      <ShieldCheck className="w-5 h-5" /> Accredited Health Agency
                     </h4>
-                    <p className="text-sm text-emerald-700/80 dark:text-emerald-300/80">
+                    <p className="text-sm text-emerald-800/85 dark:text-emerald-200/85 leading-relaxed">
                       We are a fully accredited medical home health agency employing registered nurses and clinical staff, adhering to strict state regulations (55 Pa. Code).
                     </p>
                   </div>
-                  
-                  <div className="bg-muted/50 border rounded-xl p-6">
-                    <h4 className="font-bold text-foreground mb-2 flex items-center gap-2">
+
+                  <div className="bg-secondary/60 border border-border rounded-2xl p-6">
+                    <h4 className="font-extrabold text-foreground mb-2 flex items-center gap-2">
                       <Building className="w-5 h-5 text-muted-foreground" /> The Closed Entity
                     </h4>
-                    <p className="text-sm text-muted-foreground">
-                      "Reliant at Home Care" was an unaccredited, non-medical home care company that provided non-clinical services and did not employ medical nurses.
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      &ldquo;Reliant at Home Care&rdquo; was an unaccredited, non-medical home care company that provided non-clinical services and did not employ medical nurses.
                     </p>
                   </div>
                 </div>
@@ -92,35 +99,47 @@ We are deeply sympathetic to the former employees and clients of "Reliant at Hom
                   If you are a former client of the closed agency seeking new, accredited home health services, we welcome you to contact our intake team to see how we can properly support your care needs.
                 </p>
                 <p className="font-semibold text-foreground pt-4">
-                  Sincerely,<br/>
-                  The Management Team<br/>
+                  Sincerely,
+                  <br />
+                  The Management Team
+                  <br />
                   Reliant Home Health Agency Inc.
                 </p>
               </div>
-
             </div>
 
-            {/* Footer Contact Section */}
-            <div className="bg-muted/30 p-8 md:px-12 border-t">
-              <h4 className="font-bold text-foreground mb-4">Contact Our Actual Agency</h4>
+            {/* Footer Contact Section (Fixed real agency phone: 610-534-1414) */}
+            <div className="bg-secondary/40 p-8 md:px-12 border-t border-border">
+              <h4 className="font-extrabold text-foreground mb-4">Contact Our Actual Agency</h4>
               <div className="flex flex-col sm:flex-row gap-6">
-                <a href="tel:1234567890" className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors">
-                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                <a
+                  href="tel:6105341414"
+                  className="flex items-center gap-3 text-foreground/80 hover:text-primary transition-colors group"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-primary/10 group-hover:bg-primary group-hover:text-primary-foreground flex items-center justify-center text-primary transition-colors">
                     <Phone className="w-4 h-4" />
                   </div>
-                  <span className="font-semibold">Call our Office</span>
+                  <div>
+                    <span className="font-bold block text-sm">Call Our Office</span>
+                    <span className="text-xs text-muted-foreground">610-534-1414</span>
+                  </div>
                 </a>
-                <Link href="/contact" className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors">
-                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                <Link
+                  href="/contact"
+                  className="flex items-center gap-3 text-foreground/80 hover:text-primary transition-colors group"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-accent/10 group-hover:bg-accent group-hover:text-accent-foreground flex items-center justify-center text-accent transition-colors">
                     <Mail className="w-4 h-4" />
                   </div>
-                  <span className="font-semibold">Contact Form</span>
+                  <div>
+                    <span className="font-bold block text-sm">Contact Form</span>
+                    <span className="text-xs text-muted-foreground">1401 E MacDade Blvd, Folsom, PA</span>
+                  </div>
                 </Link>
               </div>
             </div>
-
           </div>
-        </div>
+        </FadeIn>
       </section>
     </div>
   );
